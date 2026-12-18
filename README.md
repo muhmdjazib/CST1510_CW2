@@ -2,7 +2,7 @@
 
 <A Streamlit application that collects and manages COVID-19 data. It shows the users the number of COVID-19 cases, deaths, and population of the countries.>
 
-**Data:** <https://disease.sh/v3/covid-19/countries>
+**Data:** https://disease.sh/v3/covid-19/countries
 
 ## Run it
 
