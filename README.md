@@ -1,8 +1,8 @@
 # Data Manager App
 
-<Two sentences: what your app does and who it is for.>
+<A Streamlit application that collects and manages COVID-19 data. It shows the users the number of COVID-19 cases, deaths, and population of the countries.>
 
-**Data:** <where it comes from, with the link>
+**Data:** <https://disease.sh/v3/covid-19/countries>
 
 ## Run it
 
