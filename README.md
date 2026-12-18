@@ -1,4 +1,4 @@
-# <Data Manager App>
+# Data Manager App
 
 <Two sentences: what your app does and who it is for.>
 
