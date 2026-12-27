@@ -5,6 +5,7 @@ pages/2_Dashboard.py - Week 11: numbers and charts about the data.
 import streamlit as st
 
 from app_model.db import connect_database
+from app_model.profile import DatasetProfile
 from app_model.records import get_all_records
 from app_model.session import require_login
 
@@ -20,9 +21,11 @@ if df.empty:
     st.info("The database is empty. Run `python load_data.py` in the terminal first.")
     st.stop()
 
+profile = DatasetProfile(df)
+
 # choose what to look at
-text_columns = list(df.select_dtypes(exclude="number").columns)
-number_columns = [c for c in df.select_dtypes("number").columns if c != "row_id"]
+text_columns = profile.text_columns()
+number_columns = profile.numeric_columns(exclude=("row_id",))
 
 category = st.sidebar.selectbox("Group by (text column)", text_columns)
 value = st.sidebar.selectbox("Measure (number column)", number_columns)
@@ -38,7 +41,7 @@ if df.empty:
 
 # headline numbers
 c1, c2, c3 = st.columns(3)
-c1.metric("Rows", len(df))
+c1.metric("Rows", profile.get_row_count())
 c2.metric(f"Average {value}", round(df[value].mean(), 2))
 c3.metric(f"Highest {value}", df[value].max())
 

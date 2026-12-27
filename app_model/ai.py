@@ -7,10 +7,12 @@ Only the settings below change.
 
 from openai import OpenAI, OpenAIError
 
+from app_model.profile import DatasetProfile
+
 # ---- Settings ------------------------------------------------------------------
 AI_PROVIDER = "groq"            # "groq" or "openai"
 AI_SETTINGS = {
-    "groq":   {"base_url": "https://api.groq.com/openai/v1", "model": "llama-3.3-70b-versatile"},
+    "groq":   {"base_url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-20b"},
     "openai": {"base_url": None,                              "model": "gpt-4o-mini"},
 }
 # Model names change over time. If you get a "model not found" error, look at the
@@ -29,16 +31,20 @@ def build_data_summary(df, sample_rows=5):
     We send a SUMMARY, not the whole table: it is cheaper and faster,
     and it keeps the rest of your data private.
     """
-    lines = [f"The dataset has {len(df)} rows and these columns: {', '.join(df.columns)}."]
+    profile = DatasetProfile(df)
+    lines = [
+        f"The dataset has {profile.get_row_count()} rows and these columns: "
+        f"{', '.join(profile.get_column_names())}."
+    ]
 
-    numbers = df.select_dtypes("number").drop(columns=["row_id"], errors="ignore")
-    if not numbers.empty:
+    numeric_summary = profile.numeric_summary()
+    if numeric_summary is not None:
         lines.append("Numeric columns (count, mean, min, max):")
-        lines.append(numbers.describe().loc[["count", "mean", "min", "max"]].round(2).to_string())
+        lines.append(numeric_summary.to_string())
 
-    for column in df.select_dtypes(exclude="number").columns:
+    for column in profile.text_columns():
         if 1 < df[column].nunique() <= 20:                       # a short list of categories
-            counts = df[column].value_counts().head(10)
+            counts = profile.category_counts(column)
             lines.append(f"Rows per {column}: " + ", ".join(f"{k}: {v}" for k, v in counts.items()))
 
     lines.append(f"First {sample_rows} rows:")

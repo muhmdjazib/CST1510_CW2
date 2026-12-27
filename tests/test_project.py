@@ -8,9 +8,11 @@ import pandas as pd
 
 from app_model.ai import ask_ai, build_data_summary
 from app_model.db import connect_database
+from app_model.profile import DatasetProfile
 from app_model.records import add_record, count_records, delete_record, get_all_records, search_records, update_record
 from app_model.schema import create_user_table
 from app_model.users import get_user, login_user, register_user
+from fetch_data import make_table, tidy_data
 
 
 def make_db(tmp_path):
@@ -73,6 +75,39 @@ def test_unknown_column_is_blocked(tmp_path):
     conn = make_records(tmp_path)
     try:
         search_records(conn, "score; DROP TABLE records", "x")
+        assert False, "should have raised an error"
+    except ValueError:
+        pass
+
+
+def test_profile_reports_dataset_facts():
+    profile = DatasetProfile(pd.DataFrame({"continent": ["Asia", "Asia", None], "cases": [1, 2, 3]}))
+    assert profile.get_row_count() == 3
+    assert profile.numeric_columns() == ["cases"]
+    assert profile.missing_values() == {"continent": 1}
+    assert profile.category_counts("continent").to_dict() == {"Asia": 2}
+
+
+def test_profile_rejects_an_unknown_category_column():
+    profile = DatasetProfile(pd.DataFrame({"country": ["A"]}))
+    try:
+        profile.category_counts("not_a_column")
+        assert False, "should have raised an error"
+    except ValueError:
+        pass
+
+
+def test_make_table_rejects_an_invalid_api_response():
+    try:
+        make_table("not JSON data", None)
+        assert False, "should have raised an error"
+    except ValueError:
+        pass
+
+
+def test_tidy_data_rejects_missing_expected_columns():
+    try:
+        tidy_data(pd.DataFrame({"country": ["A"]}))
         assert False, "should have raised an error"
     except ValueError:
         pass
