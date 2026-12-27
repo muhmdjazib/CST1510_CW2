@@ -5,6 +5,8 @@ Run it:  streamlit run main.py
 """
 
 import streamlit as st
+from pathlib import Path
+from app_model.records import count_records, load_csv
 
 from app_model.db import connect_database
 from app_model.schema import create_user_table
@@ -16,6 +18,18 @@ init_session()
 
 conn = connect_database()
 create_user_table(conn)
+csv_file = Path(__file__).parent / "DATA" / "raw.csv"
+
+cur = conn.cursor()
+cur.execute(
+    "SELECT name FROM sqlite_master WHERE type='table' AND name='records'"
+)
+records_table_exists = cur.fetchone() is not None
+
+if csv_file.exists() and (
+    not records_table_exists or count_records(conn) == 0
+):
+    load_csv(conn, csv_file)
 
 st.title("CST1510 COVID-19 Data App")
 
